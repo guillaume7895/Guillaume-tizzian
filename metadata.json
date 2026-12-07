@@ -1,0 +1,10 @@
+{
+  "name": "Wonny — Won's Multilingual Voice Assistant",
+  "description": "Minimalist multilingual executive voice assistant representing Guillaume (Won) Tizzian in French, English, Spanish, Portuguese, and Korean.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
