@@ -15,6 +15,11 @@ export function AcousticStage({
   audioLevelsRef,
 }: AcousticStageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stateRef = useRef({ status, isMuted, isAssistantSpeaking });
+
+  useEffect(() => {
+    stateRef.current = { status, isMuted, isAssistantSpeaking };
+  }, [status, isMuted, isAssistantSpeaking]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -37,6 +42,12 @@ export function AcousticStage({
         canvas.height = size * dpr;
       }
 
+      const {
+        status: curStatus,
+        isMuted: curMuted,
+        isAssistantSpeaking: curSpeaking,
+      } = stateRef.current;
+
       ctx.save();
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, size, size);
@@ -45,16 +56,16 @@ export function AcousticStage({
       const cy = size / 2;
       const { input, output } = audioLevelsRef.current;
       const activeEnergy =
-        status === 'connected'
-          ? isAssistantSpeaking
+        curStatus === 'connected'
+          ? curSpeaking
             ? Math.max(0.18, output)
-            : isMuted
+            : curMuted
               ? 0.03
               : Math.max(0.06, input)
           : 0;
 
       if (!prefersReducedMotion) {
-        phase += status === 'connected' ? 0.03 + activeEnergy * 0.08 : 0.008;
+        phase += curStatus === 'connected' ? 0.03 + activeEnergy * 0.08 : 0.008;
       }
 
       // Outer subtle archival reference ring
@@ -73,9 +84,9 @@ export function AcousticStage({
         const harmonicA = Math.sin(angle * 3 + phase) * (2.5 + activeEnergy * 16);
         const harmonicB = Math.cos(angle * 5 - phase * 1.3) * (1.2 + activeEnergy * 9);
         const idleBreath =
-          status === 'connecting'
+          curStatus === 'connecting'
             ? Math.sin(phase * 2) * 3
-            : status === 'idle'
+            : curStatus === 'idle'
               ? Math.sin(phase) * 1.2
               : 0;
         const r = baseRadius + harmonicA + harmonicB + idleBreath;
@@ -86,12 +97,12 @@ export function AcousticStage({
       }
       ctx.closePath();
       ctx.strokeStyle =
-        status === 'connected'
-          ? isAssistantSpeaking
+        curStatus === 'connected'
+          ? curSpeaking
             ? 'rgba(30, 46, 43, 0.85)'
             : 'rgba(140, 98, 57, 0.72)'
           : 'rgba(27, 26, 23, 0.28)';
-      ctx.lineWidth = status === 'connected' ? 1.5 : 1;
+      ctx.lineWidth = curStatus === 'connected' ? 1.5 : 1;
       ctx.stroke();
 
       // Inner solid focal core
@@ -99,19 +110,19 @@ export function AcousticStage({
       ctx.beginPath();
       ctx.arc(cx, cy, coreRadius, 0, Math.PI * 2);
       ctx.fillStyle =
-        status === 'connected'
-          ? isAssistantSpeaking
+        curStatus === 'connected'
+          ? curSpeaking
             ? '#1E2E2B'
             : '#2A3F3B'
           : '#EFE8D8';
       ctx.fill();
       ctx.strokeStyle =
-        status === 'connected' ? '#1E2E2B' : 'rgba(27, 26, 23, 0.16)';
+        curStatus === 'connected' ? '#1E2E2B' : 'rgba(27, 26, 23, 0.16)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
       // Minimalist monogram inside core
-      ctx.fillStyle = status === 'connected' ? '#FBF8F1' : '#1B1A17';
+      ctx.fillStyle = curStatus === 'connected' ? '#FBF8F1' : '#1B1A17';
       ctx.font = 'italic 500 22px "Cormorant Garamond", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -129,7 +140,7 @@ export function AcousticStage({
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [audioLevelsRef, isAssistantSpeaking, isMuted, status]);
+  }, [audioLevelsRef]);
 
   return (
     <div className="flex flex-col items-center justify-center py-2">

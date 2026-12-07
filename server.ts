@@ -10,6 +10,7 @@ import {
   buildWonnySystemInstruction,
   type SupportedLanguageCode,
 } from "./src/data/wonProfile.ts";
+import voiceHandler from "./api/voice.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -51,10 +52,14 @@ function sendJson(ws: WebSocket, payload: Record<string, unknown>): void {
 
 async function startServer() {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: "15mb" }));
 
   app.get("/api/health", (_req, res) => {
-    res.json({ ok: true });
+    res.json({ ok: true, liveWs: true });
+  });
+
+  app.post("/api/voice", (req, res) => {
+    void voiceHandler(req, res);
   });
 
   const server = http.createServer(app);

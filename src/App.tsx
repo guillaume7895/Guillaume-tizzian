@@ -21,7 +21,9 @@ export default function App() {
     status,
     errorMessage,
     isMuted,
+    hasMicrophone,
     isAssistantSpeaking,
+    isProcessingTurn,
     language,
     transcript,
     audioLevelsRef,
@@ -59,6 +61,8 @@ export default function App() {
     if (status === 'connecting') return 'Establishing voice session…';
     if (status === 'connected') {
       if (isAssistantSpeaking) return 'Rayquaza is speaking';
+      if (isProcessingTurn) return 'Rayquaza is responding…';
+      if (!hasMicrophone) return 'Audio active · Text inquiry mode';
       if (isMuted) return 'Microphone muted · Listening paused';
       return 'Listening · Speak naturally';
     }
@@ -222,13 +226,13 @@ export default function App() {
                     <button
                       type="button"
                       onClick={toggleMute}
-                      disabled={status === 'connecting'}
+                      disabled={status === 'connecting' || !hasMicrophone}
                       className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#1B1A17]/20 bg-[#FBF8F1] px-5 py-2.5 text-sm font-medium text-[#1B1A17] hover:bg-[#EAE2D0] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2E2B]"
                     >
                       {isMuted ? (
                         <>
                           <MicOff className="h-4 w-4" aria-hidden="true" />
-                          <span>Unmute</span>
+                          <span>{hasMicrophone ? 'Unmute' : 'No Mic'}</span>
                         </>
                       ) : (
                         <>
@@ -249,7 +253,7 @@ export default function App() {
                 ) : (
                   <button
                     type="button"
-                    onClick={connect}
+                    onClick={() => connect()}
                     className="inline-flex min-h-[46px] w-full items-center justify-center gap-2.5 bg-[#1E2E2B] px-7 py-3 text-sm font-medium text-[#FBF8F1] hover:bg-[#2A3F3B] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2E2B]"
                   >
                     <Mic className="h-4 w-4" aria-hidden="true" />
